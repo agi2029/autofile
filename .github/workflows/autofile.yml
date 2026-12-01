@@ -1,0 +1,28 @@
+name: autofile
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_only:
+        description: "Test only: check once and file nothing"
+        type: boolean
+        default: true
+concurrency:
+  group: autofile
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Watch for merges and file proofs
+        env:
+          GH_TOKEN: ${{ secrets.FILER_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TEST_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.test_only }}
+        run: |
+          gh api -H "Accept: application/vnd.github.raw" repos/agi2029/agi2029mathdraft/contents/autofile/watch.sh > watch.sh
+          gh auth setup-git
+          if [ "$TEST_ONLY" = "true" ]; then bash watch.sh 5 dry; else bash watch.sh 345; fi
