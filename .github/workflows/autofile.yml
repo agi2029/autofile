@@ -21,6 +21,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.FILER_TOKEN }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          OMA_SSH_KEY: ${{ secrets.OMA_SSH_KEY }}
           TEST_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.test_only }}
         run: |
           gh api -H "Accept: application/vnd.github.raw" repos/agi2029/agi2029mathdraft/contents/autofile/watch.sh > watch.sh
